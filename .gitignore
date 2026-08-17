@@ -1,0 +1,19 @@
+# Java
+*.class
+target/
+out/
+java/websocket/lib/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema
+Thumbs.db
+desktop.ini
+
+# Ferramentas locais
+.agents/
+.codex/
