@@ -53,3 +53,23 @@ No projeto foi utilizado TTL igual a 2. Esse valor mantém os avisos limitados �
 Não. O multicast utilizado no projeto funciona sobre UDP e não mantém histórico, confirmação de recebimento ou mecanismo de retransmissão. O cliente recebe somente os datagramas enviados enquanto está inscrito no grupo e com o programa em execução.
 
 Para recuperar avisos perdidos, seria necessário adicionar outro componente à aplicação, como um banco de dados ou serviço de mensagens persistentes, permitindo que o cliente consultasse o histórico ao se reconectar.
+
+## Parte D — WebSocket
+
+### 1. O que muda depois do handshake HTTP?
+
+A comunicação começa como uma requisição HTTP comum contendo o cabeçalho `Upgrade: websocket`. Quando o servidor aceita, ele responde indicando a troca de protocolo. A conexão TCP existente não é encerrada nem substituída; ela passa a transportar quadros do protocolo WebSocket em vez de requisições e respostas HTTP tradicionais.
+
+Depois disso, cliente e servidor podem enviar mensagens a qualquer momento pela mesma conexão. A comunicação se torna full-duplex e não é necessário abrir uma nova conexão para cada mensagem.
+
+### 2. Qual é a diferença entre WebSocket e Multicast?
+
+No Multicast, os clientes se inscrevem em um endereço IP de grupo. O servidor envia um único datagrama e a infraestrutura de rede replica o pacote para os integrantes. Não existem conexões individuais persistentes nem garantia de entrega.
+
+No WebSocket, cada cliente mantém sua própria conexão TCP com o servidor. O servidor conhece os clientes conectados e, para realizar o broadcast, envia a mensagem pelas conexões existentes. O WebSocket oferece comunicação confiável e bidirecional, enquanto o Multicast prioriza a distribuição eficiente de datagramas para um grupo.
+
+### 3. Por que usar WebSocket em vez de TCP cru?
+
+Embora o WebSocket utilize TCP internamente, ele já define um protocolo padronizado para handshake, separação das mensagens em quadros, encerramento da conexão e comunicação bidirecional. Ele também possui suporte nativo nos navegadores.
+
+Com TCP cru, a aplicação precisaria definir seu próprio formato de mensagens, delimitação, controle de conexão e integração com clientes web. Por isso, o WebSocket é mais adequado para o mural em tempo real e reduz a quantidade de protocolo que precisaria ser implementada manualmente.
