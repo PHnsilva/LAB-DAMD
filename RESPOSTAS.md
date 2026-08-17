@@ -33,3 +33,23 @@ Outro exemplo é a transmissão de voz e vídeo em tempo real, como chamadas pel
 Sim, mas esse registro precisaria ser implementado pela própria aplicação. O UDP não possui conexões persistentes nem informa automaticamente quando um cliente entra ou sai. O servidor poderia armazenar o endereço IP, a porta, um identificador de sessão e o horário do último datagrama recebido.
 
 Também seriam necessários mecanismos como registro inicial, mensagens periódicas de atividade e expiração por tempo. Assim, a aplicação criaria um conceito lógico de sessão sobre o UDP, aumentando a complexidade da arquitetura.
+
+## Parte C — Multicast
+
+### 1. Qual é a diferença entre unicast repetido e multicast?
+
+No unicast, o remetente precisa enviar uma cópia separada da mensagem para cada cliente. Para três clientes, são realizados três envios, aumentando o processamento do remetente e o tráfego gerado na origem.
+
+No multicast, o remetente envia apenas um datagrama para o endereço do grupo. A infraestrutura de rede replica o pacote somente quando necessário para alcançar os integrantes inscritos. Isso reduz a quantidade de dados enviados pelo servidor e torna a distribuição para muitos destinatários mais eficiente.
+
+### 2. O que é TTL no multicast?
+
+TTL significa `time-to-live` e determina quantos saltos por roteadores um pacote multicast pode percorrer. Cada roteador reduz esse valor e descarta o pacote quando ele chega a zero.
+
+No projeto foi utilizado TTL igual a 2. Esse valor mantém os avisos limitados à rede local ou a uma região muito próxima, impedindo que pacotes multicast sejam propagados indefinidamente por outras redes.
+
+### 3. Um cliente recebe os avisos enviados enquanto estava offline?
+
+Não. O multicast utilizado no projeto funciona sobre UDP e não mantém histórico, confirmação de recebimento ou mecanismo de retransmissão. O cliente recebe somente os datagramas enviados enquanto está inscrito no grupo e com o programa em execução.
+
+Para recuperar avisos perdidos, seria necessário adicionar outro componente à aplicação, como um banco de dados ou serviço de mensagens persistentes, permitindo que o cliente consultasse o histórico ao se reconectar.
