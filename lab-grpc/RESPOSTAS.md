@@ -39,3 +39,19 @@ A transparência de acesso era parcial: as bibliotecas escondiam detalhes de bai
 ### 3. Após a implementação, o gRPC torna uma chamada remota igual a uma chamada local?
 
 Pendente. Esta resposta será concluída depois da implementação e dos testes reais das RPCs unária e de *server streaming* nas Partes C e D.
+
+## Parte B — Contrato Protocol Buffers e stubs
+
+### 1. Qual é o papel do arquivo `central.proto`?
+
+O arquivo define um contrato independente de linguagem. Nele ficam registrados o serviço `CentralAtendimento`, as assinaturas das duas RPCs, o fato de `AcompanharAvisos` devolver um fluxo e os campos tipados de todas as mensagens. Java e Python podem, assim, concordar sobre a interface e a representação binária sem compartilhar o código da aplicação.
+
+### 2. O que foi gerado para cada linguagem?
+
+No Java, a geração feita dentro de `target/generated-sources` criou as mensagens `PerguntaHorario`, `RespostaHorario`, `InscricaoAvisos` e `Aviso`, além de `CentralAtendimentoGrpc`. Nesta última aparecem `CentralAtendimentoImplBase`, que o servidor deve estender, e `CentralAtendimentoBlockingStub`, cujos métodos `consultarHorario` e `acompanharAvisos` são usados pelo cliente.
+
+No Python, `central_pb2.py` contém os descritores e as classes das quatro mensagens. `central_pb2_grpc.py` fornece `CentralAtendimentoStub`, `CentralAtendimentoServicer` e `add_CentralAtendimentoServicer_to_server`; no stub, `ConsultarHorario` é configurado como `unary_unary` e `AcompanharAvisos` como `unary_stream`. Nenhum arquivo de tipagem adicional foi gerado ou incluído.
+
+### 3. Por que os campos possuem números e por que eles não devem ser reutilizados?
+
+Os números identificam os campos na codificação binária do Protocol Buffers. Eles permitem que o receptor reconheça cada valor sem transmitir o nome textual do campo. Depois que o contrato é publicado, reaproveitar um número para outro significado pode fazer uma versão antiga interpretar dados incorretamente. Uma evolução compatível preserva os números existentes, usa novos números para novos campos e reserva os que forem removidos.
