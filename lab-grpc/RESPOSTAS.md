@@ -55,3 +55,17 @@ No Python, `central_pb2.py` contém os descritores e as classes das quatro mensa
 ### 3. Por que os campos possuem números e por que eles não devem ser reutilizados?
 
 Os números identificam os campos na codificação binária do Protocol Buffers. Eles permitem que o receptor reconheça cada valor sem transmitir o nome textual do campo. Depois que o contrato é publicado, reaproveitar um número para outro significado pode fazer uma versão antiga interpretar dados incorretamente. Uma evolução compatível preserva os números existentes, usa novos números para novos campos e reserva os que forem removidos.
+
+## Parte C — RPC unária
+
+### 1. O que caracteriza `ConsultarHorario` como uma RPC unária?
+
+Cada chamada envia uma única `PerguntaHorario` e termina com uma única `RespostaHorario`. No servidor Java, isso aparece em uma chamada a `onNext` seguida de `onCompleted`; no Python, o método devolve diretamente um objeto de resposta. O horário e a mensagem pertencem à mesma resposta, sem fluxo de resultados parciais.
+
+### 2. Que detalhes da comunicação os stubs escondem do cliente?
+
+O cliente Java constrói `PerguntaHorario` e chama `consultarHorario` no `CentralAtendimentoBlockingStub`; o cliente Python cria a mesma mensagem e chama `ConsultarHorario` em `CentralAtendimentoStub`. Nos dois casos, o código não abre sockets manualmente, não delimita texto e não converte campos em bytes. Canal, serialização Protocol Buffers, HTTP/2 e reconstrução da resposta ficam sob responsabilidade do gRPC, aumentando a transparência de acesso.
+
+### 3. O que aconteceu ao executar o cliente com o servidor desligado?
+
+Com a porta Python `50139` confirmada sem processo em escuta, executei o cliente e informei `Pedro Henrique`. A chamada não devolveu uma resposta: terminou com `grpc._channel._InactiveRpcError`, status `StatusCode.UNAVAILABLE`. O detalhe informou recusa de conexão em `127.0.0.1:50139` e erro Windows `10061`. Portanto, o stub abstrai o transporte, mas não transforma indisponibilidade remota em sucesso nem oferece transparência total de falhas.
