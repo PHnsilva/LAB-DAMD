@@ -7,7 +7,7 @@ OFFSET = 78
 PORTA = 50061 + OFFSET
 
 
-def consultar_horario():
+def executar_cliente():
     with grpc.insecure_channel(f"localhost:{PORTA}") as canal:
         stub = central_pb2_grpc.CentralAtendimentoStub(canal)
 
@@ -17,6 +17,14 @@ def consultar_horario():
 
         print(resposta.mensagem)
 
+        inscricao = central_pb2.InscricaoAvisos(
+            nome_aluno=nome
+        )
+        print("[Python] Assinando AcompanharAvisos...")
+
+        for aviso in stub.AcompanharAvisos(inscricao):
+            print(aviso.texto)
+
 
 if __name__ == "__main__":
-    consultar_horario()
+    executar_cliente()

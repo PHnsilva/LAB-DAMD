@@ -38,7 +38,9 @@ A transparência de acesso era parcial: as bibliotecas escondiam detalhes de bai
 
 ### 3. Após a implementação, o gRPC torna uma chamada remota igual a uma chamada local?
 
-Pendente. Esta resposta será concluída depois da implementação e dos testes reais das RPCs unária e de *server streaming* nas Partes C e D.
+Não. Em comparação com o cliente TCP do laboratório anterior, os clientes gRPC ganharam bastante transparência de acesso: chamam métodos tipados em um stub, trocam objetos definidos no contrato e não manipulam `Socket`, fluxos de bytes ou delimitação textual. O mesmo `.proto` ainda mantém Java e Python compatíveis.
+
+Mesmo assim, a operação não se tornou local. Os clientes ainda criam um canal para `localhost` e uma porta específica, aguardam a rede e recebem `UNAVAILABLE` quando o servidor está desligado. No streaming, o resultado chega ao longo de aproximadamente oito segundos e pode ser cancelado depois de apenas parte dos avisos. O gRPC esconde mecanismos do transporte, mas latência, localização configurada, falhas e cancelamento continuam sendo propriedades visíveis do sistema distribuído.
 
 ## Parte B — Contrato Protocol Buffers e stubs
 
@@ -69,3 +71,19 @@ O cliente Java constrói `PerguntaHorario` e chama `consultarHorario` no `Centra
 ### 3. O que aconteceu ao executar o cliente com o servidor desligado?
 
 Com a porta Python `50139` confirmada sem processo em escuta, executei o cliente e informei `Pedro Henrique`. A chamada não devolveu uma resposta: terminou com `grpc._channel._InactiveRpcError`, status `StatusCode.UNAVAILABLE`. O detalhe informou recusa de conexão em `127.0.0.1:50139` e erro Windows `10061`. Portanto, o stub abstrai o transporte, mas não transforma indisponibilidade remota em sucesso nem oferece transparência total de falhas.
+
+## Parte D — Server streaming
+
+### 1. Qual é a diferença observada entre a RPC unária e o *server streaming*?
+
+`ConsultarHorario` recebe uma requisição e produz uma resposta única antes de terminar. `AcompanharAvisos` também recebe uma única inscrição, mas mantém a chamada aberta e envia cinco objetos `Aviso`, numerados de 1 a 5, em intervalos de aproximadamente dois segundos. Java percorre um `Iterator<Aviso>` e Python percorre o gerador remoto; em ambos, cada item pode ser processado assim que chega.
+
+### 2. Por que usar *server streaming* para os avisos em vez de repetir chamadas unárias?
+
+Uma única inscrição permite ao servidor entregar cada atualização no momento em que ela é produzida. Repetir chamadas unárias exigiria que o cliente consultasse o serviço periodicamente, criasse requisições extras e decidisse a frequência de consulta. O fluxo representa melhor uma sequência temporal de notificações e evita esse *polling*.
+
+### 3. O que acontece se o fluxo for interrompido antes do final?
+
+No teste, encerrei cada cliente logo depois de ele receber o aviso 3. No Java, o cancelamento do canal não interrompeu a thread que executava o laço: o servidor ainda registrou os avisos 4 e 5 e chamou `onCompleted`, embora o cliente já não pudesse recebê-los. No Python, o servidor chegou a construir e registrar o aviso 4; ao tentar continuar a entrega, o gRPC fechou o gerador, o `finally` encontrou o contexto inativo e registrou o fluxo como cancelado, sem produzir o aviso 5.
+
+Assim, os itens 1–3 recebidos antes do encerramento existiram de fato, mas o cliente não pode considerar a sequência completa. Uma aplicação real deveria observar cancelamento no servidor, interromper trabalho desnecessário e definir uma estratégia de retomada ou confirmação no cliente.

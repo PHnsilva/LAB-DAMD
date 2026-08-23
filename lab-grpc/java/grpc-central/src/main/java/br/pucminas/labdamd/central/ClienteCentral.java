@@ -3,6 +3,7 @@ package br.pucminas.labdamd.central;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 
+import java.util.Iterator;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
@@ -30,6 +31,19 @@ public class ClienteCentral {
 
             RespostaHorario resposta = stub.consultarHorario(pedido);
             System.out.println(resposta.getMensagem());
+
+            InscricaoAvisos inscricao = InscricaoAvisos
+                .newBuilder()
+                .setNomeAluno(nome)
+                .build();
+
+            System.out.println("[Java] Assinando AcompanharAvisos...");
+            Iterator<Aviso> avisos = stub.acompanharAvisos(inscricao);
+
+            while (avisos.hasNext()) {
+                Aviso aviso = avisos.next();
+                System.out.println(aviso.getTexto());
+            }
         } finally {
             canal.shutdown();
             canal.awaitTermination(5, TimeUnit.SECONDS);

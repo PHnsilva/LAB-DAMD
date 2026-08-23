@@ -2,6 +2,7 @@ package br.pucminas.labdamd.central;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 
 import java.io.IOException;
@@ -60,6 +61,58 @@ public class ServidorCentral {
 
             observador.onNext(resposta);
             observador.onCompleted();
+        }
+
+        @Override
+        public void acompanharAvisos(
+            InscricaoAvisos pedido,
+            StreamObserver<Aviso> observador
+        ) {
+            String nome = pedido.getNomeAluno();
+
+            System.out.println(
+                "[Java] AcompanharAvisos assinado por: " + nome
+            );
+
+            try {
+                for (int numero = 1; numero <= 5; numero++) {
+                    String texto =
+                        "Aviso #" + numero +
+                        ": a aula começa em " + (5 - numero) +
+                        " minuto(s)!";
+
+                    Aviso aviso = Aviso
+                        .newBuilder()
+                        .setNumero(numero)
+                        .setTexto(texto)
+                        .build();
+
+                    System.out.println(
+                        "[Java] Enviando para " + nome + ": " + texto
+                    );
+                    observador.onNext(aviso);
+
+                    if (numero < 5) {
+                        Thread.sleep(2000);
+                    }
+                }
+
+                observador.onCompleted();
+                System.out.println(
+                    "[Java] AcompanharAvisos concluído para: " + nome
+                );
+            } catch (InterruptedException excecao) {
+                Thread.currentThread().interrupt();
+                System.out.println(
+                    "[Java] AcompanharAvisos interrompido para: " + nome
+                );
+                observador.onError(
+                    Status.CANCELLED
+                        .withDescription("Envio de avisos interrompido.")
+                        .withCause(excecao)
+                        .asRuntimeException()
+                );
+            }
         }
     }
 }

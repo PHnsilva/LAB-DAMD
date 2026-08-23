@@ -1,5 +1,6 @@
 from concurrent import futures
 from datetime import datetime
+import time
 
 import grpc
 
@@ -24,6 +25,42 @@ class ServicoCentral(central_pb2_grpc.CentralAtendimentoServicer):
             horario_atual=horario,
             mensagem=f"Olá, {nome}! Agora são {horario}.",
         )
+
+    def AcompanharAvisos(self, request, context):
+        nome = request.nome_aluno
+
+        print(
+            f"[Python] AcompanharAvisos assinado por: {nome}",
+            flush=True,
+        )
+
+        try:
+            for numero in range(1, 6):
+                texto = (
+                    f"Aviso #{numero}: a aula começa em "
+                    f"{5 - numero} minuto(s)!"
+                )
+
+                print(
+                    f"[Python] Enviando para {nome}: {texto}",
+                    flush=True,
+                )
+
+                yield central_pb2.Aviso(
+                    numero=numero,
+                    texto=texto,
+                )
+
+                if numero < 5:
+                    time.sleep(2)
+        finally:
+            situacao = (
+                "concluído" if context.is_active() else "cancelado"
+            )
+            print(
+                f"[Python] AcompanharAvisos {situacao} para: {nome}",
+                flush=True,
+            )
 
 
 def servir():
