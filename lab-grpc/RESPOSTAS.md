@@ -1,0 +1,41 @@
+# Respostas — Laboratório de gRPC
+
+## Seção 4.1 — Transparência no laboratório anterior
+
+### TCP
+
+1. Os clientes Java e Python trazem `localhost` e a porta `5078` diretamente no código. Como o cliente precisa conhecer onde o servidor está, não há transparência de localização.
+2. O cliente lê uma linha, transforma a entrada em texto UTF-8 e a envia pelo socket; o servidor lê esse texto, compara comandos como `hora` e `sair` e monta outra linha como resposta. A biblioteca abstrai parte do transporte, mas a aplicação ainda cuida do formato e da delimitação das mensagens. Por isso, a transparência de acesso é apenas parcial.
+3. Se o servidor for levado para outro computador, `localhost` passa a apontar para a própria máquina do cliente. A solução não continua funcionando sem alterar o endereço no código-fonte e executar novamente o programa.
+
+### UDP
+
+1. Os clientes Java e Python fixam `localhost` e a porta `5079`. O destino da comunicação fica exposto à aplicação, portanto não existe transparência de localização.
+2. O cliente converte manualmente o texto em bytes UTF-8 e cria um datagrama. O servidor decodifica os bytes, monta uma resposta textual e cria outro datagrama para o endereço e a porta de origem. Como serialização, tamanho do buffer e envio/recebimento aparecem no código, a transparência de acesso é parcial e bastante limitada.
+3. Ao mover o servidor, o cliente continua enviando para a interface local. Sem mudar `HOST` para o novo endereço e redistribuir o programa, a comunicação não sobrevive à mudança.
+
+### Multicast
+
+1. O cliente não registra o endereço de uma instância de servidor; ele conhece o grupo `230.0.0.1`, a porta `4524` e a interface `127.0.0.1`. Isso oculta qual emissor enviou o aviso, mas ainda expõe a localização lógica do grupo e a interface de rede, de modo que a transparência de localização é apenas parcial.
+2. Não há requisição textual do cliente para o servidor. O servidor monta cada aviso em texto e o converte em bytes; o cliente recebe o datagrama e faz a decodificação UTF-8. A API cuida da entrega ao grupo, mas a aplicação ainda manipula sockets, pacotes e serialização, portanto a transparência de acesso é parcial.
+3. Em tese, outro emissor poderia publicar no mesmo grupo sem mudança no cliente. Nesta implementação, porém, ambos os lados estão presos à interface de loopback. Um servidor em outro computador não alcança o cliente sem trocar a configuração da interface e garantir que a rede encaminhe o tráfego multicast.
+
+### WebSocket
+
+1. Os clientes usam URIs fixas: `ws://localhost:8965` em Java e `ws://localhost:8966` em Python. O endereço e a porta do servidor aparecem diretamente no cliente, logo não há transparência de localização.
+2. O cliente ainda envia a mensagem digitada como texto, mas as bibliotecas WebSocket entregam uma `String` ao servidor e escondem o handshake, os quadros e a delimitação no fluxo TCP. O servidor acrescenta o prefixo do mural e usa `broadcast`. Assim, a transparência de acesso é parcial e maior que nas soluções com sockets brutos.
+3. Se o servidor mudar de computador, a URI com `localhost` deixa de encontrá-lo. Sem um nome estável resolvido externamente, seria necessário alterar a URI no código do cliente e redistribuí-lo.
+
+## Parte A — Transparência em sistemas distribuídos
+
+### 1. Quais detalhes da distribuição ficaram visíveis no laboratório anterior?
+
+Ficaram visíveis o endereço ou grupo de destino, a porta, o protocolo escolhido, a abertura e o encerramento da comunicação, a conversão entre texto e bytes e o comportamento diante de falhas. O cliente também precisava usar APIs diferentes para conexão TCP, datagramas UDP, inscrição multicast e eventos WebSocket. Portanto, uma operação remota era claramente diferente de uma chamada feita dentro do processo.
+
+### 2. Que tipos de transparência estavam presentes ou ausentes?
+
+A transparência de acesso era parcial: as bibliotecas escondiam detalhes de baixo nível, mas a aplicação continuava manipulando conexões, mensagens e APIs específicas. A transparência de localização estava ausente nos clientes TCP, UDP e WebSocket e era apenas parcial no Multicast. A transparência de concorrência aparecia parcialmente no mural WebSocket, embora o servidor mantivesse explicitamente o conjunto de clientes. Não havia transparência de falhas, replicação ou persistência: indisponibilidade e perda de mensagens chegavam à aplicação, cada serviço tinha uma única instância e os avisos não eram armazenados.
+
+### 3. Após a implementação, o gRPC torna uma chamada remota igual a uma chamada local?
+
+Pendente. Esta resposta será concluída depois da implementação e dos testes reais das RPCs unária e de *server streaming* nas Partes C e D.
