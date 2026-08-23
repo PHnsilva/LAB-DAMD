@@ -1,6 +1,6 @@
+import time
 from concurrent import futures
 from datetime import datetime
-import time
 
 import grpc
 
