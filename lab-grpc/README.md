@@ -19,11 +19,9 @@ lab-grpc/
 │   └── grpc-central/
 │       ├── pom.xml
 │       └── src/main/
-│           ├── java/br/pucminas/labdamd/central/
-│           │   ├── ServidorCentral.java
-│           │   └── ClienteCentral.java
-│           └── proto/
-│               └── central.proto
+│           └── java/br/pucminas/labdamd/central/
+│               ├── ServidorCentral.java
+│               └── ClienteCentral.java
 ├── python/
 │   └── grpc_central/
 │       ├── servidor_central.py
@@ -63,13 +61,13 @@ Os clientes se conectam a `localhost` na porta de sua respectiva implementação
 
 ## Geração do Protocol Buffers
 
-As duas cópias de `central.proto` devem permanecer idênticas. No Java, a geração ocorre automaticamente dentro de `target/generated-sources` durante a compilação Maven; esses arquivos não são versionados.
+O contrato único é `lab-grpc/proto/central.proto`. O Maven aponta para esse arquivo e gera as classes Java em `target/generated-sources`; esses arquivos não são versionados.
 
 Para gerar novamente os stubs Python, execute a partir da raiz do repositório:
 
 ```powershell
 Set-Location lab-grpc/python/grpc_central
-python -m pip install grpcio grpcio-tools
+python -m pip install -r ../requirements.txt
 python -m grpc_tools.protoc -I ../../proto --python_out=. --grpc_python_out=. ../../proto/central.proto
 ```
 
@@ -104,7 +102,7 @@ Instale as dependências e entre no diretório da implementação:
 
 ```powershell
 Set-Location lab-grpc/python/grpc_central
-python -m pip install grpcio grpcio-tools
+python -m pip install -r ../requirements.txt
 ```
 
 Inicie o servidor:

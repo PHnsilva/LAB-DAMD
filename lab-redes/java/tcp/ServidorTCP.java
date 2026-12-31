@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -13,9 +14,11 @@ public class ServidorTCP {
             try (
                 Socket cliente = servidor.accept();
                 BufferedReader entrada = new BufferedReader(
-                    new InputStreamReader(cliente.getInputStream())
+                    new InputStreamReader(cliente.getInputStream(), StandardCharsets.UTF_8)
                 );
-                PrintWriter saida = new PrintWriter(cliente.getOutputStream(), true)
+                PrintWriter saida = new PrintWriter(
+                    new OutputStreamWriter(cliente.getOutputStream(), StandardCharsets.UTF_8), true
+                )
             ) {
                 System.out.println("[TCP] Cliente conectado: " + cliente.getRemoteSocketAddress());
 

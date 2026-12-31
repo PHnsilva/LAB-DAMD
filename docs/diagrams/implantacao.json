@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "title": "LAB-DAMD — implantação local",
+  "environment": "Laboratório local",
+  "summary": "Clientes e servidores dos exercícios são executados em processos separados. Cada protocolo usa a porta descrita no guia.",
+  "nodes": [
+    { "id": "host", "name": "Computador local", "technology": "JDK 17 e Python" }
+  ],
+  "instances": [
+    { "id": "client", "parent": "host", "kind": "container", "name": "Cliente do exercício", "responsibility": "Envia mensagens ou recebe avisos do protocolo escolhido.", "technology": "Java ou Python" },
+    { "id": "server", "parent": "host", "kind": "container", "name": "Servidor do exercício", "responsibility": "Responde a chamadas ou publica avisos.", "technology": "Java ou Python" }
+  ],
+  "relationships": [
+    { "from": "client", "to": "server", "label": "Chamadas e mensagens", "technology": "TCP, UDP, WebSocket ou gRPC" },
+    { "from": "server", "to": "client", "label": "Avisos ao grupo", "technology": "Multicast" }
+  ]
+}
