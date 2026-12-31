@@ -1,7 +1,8 @@
 package br.pucminas.labdamd.central;
 
 import io.grpc.Server;
-import io.grpc.ServerBuilder;
+import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
+import java.net.InetSocketAddress;
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 
@@ -11,15 +12,15 @@ import java.time.format.DateTimeFormatter;
 
 public class ServidorCentral {
     static final int OFFSET = 78;
-    private static final int PORTA = 50051 + OFFSET;
+    private static final int PORTA = Integer.parseInt(System.getenv().getOrDefault("LAB_GRPC_PORT", Integer.toString(50051 + OFFSET)));
     private static final DateTimeFormatter FORMATO_HORARIO =
         DateTimeFormatter.ofPattern("HH:mm:ss");
 
     public static void main(String[] args)
         throws IOException, InterruptedException {
 
-        Server servidor = ServerBuilder
-            .forPort(PORTA)
+        Server servidor = NettyServerBuilder
+            .forAddress(new InetSocketAddress(System.getenv().getOrDefault("LAB_BIND_HOST", "0.0.0.0"), PORTA))
             .addService(new ServicoCentral())
             .build()
             .start();

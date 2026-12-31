@@ -6,7 +6,7 @@ import java.net.InetSocketAddress;
 
 public class MuralServidor extends WebSocketServer {
     public MuralServidor(int porta) {
-        super(new InetSocketAddress(porta));
+        super(new InetSocketAddress(System.getenv().getOrDefault("LAB_BIND_HOST", "0.0.0.0"), porta));
     }
 
     @Override
@@ -65,12 +65,12 @@ public class MuralServidor extends WebSocketServer {
     @Override
     public void onStart() {
         System.out.println(
-            "[WebSocket] Servidor iniciado na porta 8965."
+            "[WebSocket] Servidor iniciado na porta " + getPort() + "."
         );
     }
 
     public static void main(String[] args) {
-        MuralServidor servidor = new MuralServidor(8965);
+        MuralServidor servidor = new MuralServidor(Integer.parseInt(System.getenv().getOrDefault("LAB_WEBSOCKET_PORT", "8965")));
         servidor.start();
     }
 }

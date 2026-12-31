@@ -1,30 +1,100 @@
 {
   "version": 1,
   "diagram": "activity",
-  "title": "LAB-DAMD — fluxo gRPC",
+  "title": "DistributedSystemsLab — fluxo gRPC",
   "summary": "O cliente consulta o horário e depois acompanha o fluxo de cinco avisos.",
   "lanes": [
-    { "id": "client", "name": "Cliente" },
-    { "id": "server", "name": "Servidor" }
+    {
+      "id": "client",
+      "name": "Cliente"
+    },
+    {
+      "id": "server",
+      "name": "Servidor"
+    }
   ],
   "nodes": [
-    { "id": "start", "type": "initial", "lane": "client" },
-    { "id": "query", "type": "action", "name": "Chamar ConsultarHorario", "lane": "client" },
-    { "id": "time", "type": "action", "name": "Responder horário", "lane": "server" },
-    { "id": "subscribe", "type": "action", "name": "Chamar AcompanharAvisos", "lane": "client" },
-    { "id": "send", "type": "action", "name": "Transmitir próximo aviso", "lane": "server" },
-    { "id": "read", "type": "action", "name": "Ler aviso recebido", "lane": "client" },
-    { "id": "more", "type": "decision", "name": "Há mais avisos?", "lane": "client" },
-    { "id": "finish", "type": "final", "lane": "client" }
+    {
+      "id": "start",
+      "type": "initial",
+      "lane": "client"
+    },
+    {
+      "id": "query",
+      "type": "action",
+      "name": "Chamar ConsultarHorario",
+      "lane": "client"
+    },
+    {
+      "id": "time",
+      "type": "action",
+      "name": "Responder horário",
+      "lane": "server"
+    },
+    {
+      "id": "subscribe",
+      "type": "action",
+      "name": "Chamar AcompanharAvisos",
+      "lane": "client"
+    },
+    {
+      "id": "send",
+      "type": "action",
+      "name": "Transmitir próximo aviso",
+      "lane": "server"
+    },
+    {
+      "id": "read",
+      "type": "action",
+      "name": "Ler aviso recebido",
+      "lane": "client"
+    },
+    {
+      "id": "more",
+      "type": "decision",
+      "name": "Há mais avisos?",
+      "lane": "client"
+    },
+    {
+      "id": "finish",
+      "type": "final",
+      "lane": "client"
+    }
   ],
   "flows": [
-    { "from": "start", "to": "query" },
-    { "from": "query", "to": "time" },
-    { "from": "time", "to": "subscribe" },
-    { "from": "subscribe", "to": "send" },
-    { "from": "send", "to": "read" },
-    { "from": "read", "to": "more" },
-    { "from": "more", "to": "send", "guard": "sim" },
-    { "from": "more", "to": "finish", "guard": "não" }
+    {
+      "from": "start",
+      "to": "query"
+    },
+    {
+      "from": "query",
+      "to": "time"
+    },
+    {
+      "from": "time",
+      "to": "subscribe"
+    },
+    {
+      "from": "subscribe",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "send",
+      "guard": "sim"
+    },
+    {
+      "from": "more",
+      "to": "finish",
+      "guard": "não"
+    }
   ]
 }

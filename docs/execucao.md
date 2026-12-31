@@ -1,6 +1,39 @@
 # Execução local
 
-Execute os comandos a partir da raiz do repositório. Use um terminal para o servidor e outro para o cliente. As portas reproduzem a configuração da entrega acadêmica; se estiverem ocupadas, ajuste os valores correspondentes no cliente e no servidor.
+Execute os comandos a partir da raiz do repositório. Use um terminal para o servidor e outro para o cliente. Os valores padrão reproduzem a entrega acadêmica. Para mudar a configuração, use as variáveis de ambiente abaixo em cada terminal.
+
+## Configuração
+
+As variáveis são opcionais e valem para Java e Python. Defina os valores no terminal que executa cada processo. O cliente e o servidor precisam usar a mesma porta.
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `LAB_HOST` | `localhost` | Endereço do servidor para clientes TCP, UDP, WebSocket e gRPC. |
+| `LAB_BIND_HOST` | `0.0.0.0`, exceto gRPC Python com `::` | Endereço de escuta do servidor ou do receptor multicast. |
+| `LAB_TCP_PORT` | 5078 | Porta TCP. |
+| `LAB_UDP_PORT` | 5079 | Porta UDP. |
+| `LAB_MULTICAST_PORT` | 4524 | Porta multicast. |
+| `LAB_MULTICAST_GROUP` | `230.0.0.1` | Grupo IPv4 multicast. |
+| `LAB_MULTICAST_INTERFACE` | `127.0.0.1` | Endereço IPv4 da interface multicast. Deve existir na máquina. |
+| `LAB_MULTICAST_TTL` | 2 | Limite de saltos dos avisos multicast. |
+| `LAB_WEBSOCKET_PORT` | Java 8965, Python 8966 | Porta WebSocket. |
+| `LAB_GRPC_PORT` | Java 50129, Python 50139 | Porta gRPC. |
+
+Use portas entre 1 e 65535. TCP e UDP em Python usam IPv4. Para executar apenas na máquina local, configure `LAB_BIND_HOST` como `127.0.0.1`. Os exemplos usam comunicação sem TLS e são destinados ao laboratório.
+
+Exemplo em PowerShell para um servidor Java e um cliente Python gRPC. Execute a primeira parte no terminal do servidor e a segunda no do cliente.
+
+```powershell
+$env:LAB_BIND_HOST = "127.0.0.1"
+$env:LAB_GRPC_PORT = "50200"
+```
+
+```powershell
+$env:LAB_HOST = "127.0.0.1"
+$env:LAB_GRPC_PORT = "50200"
+```
+
+Depois execute os comandos de cada seção. As variáveis permanecem no terminal até serem removidas, por exemplo com `Remove-Item Env:LAB_GRPC_PORT`.
 
 ## Redes em Python
 
@@ -35,6 +68,14 @@ mvn exec:java "-Dexec.mainClass=MuralServidor"
 
 No segundo terminal, entre no mesmo diretório e execute `mvn exec:java "-Dexec.mainClass=MuralCliente"`.
 
+## Testes locais
+
+Os testes TCP e UDP em Python usam portas temporárias e a configuração por ambiente. Execute a partir da raiz.
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
 ## gRPC
 
 O contrato editável é [central.proto](../lab-grpc/proto/central.proto). O Maven gera as classes Java a partir dele. Os stubs Python estão versionados e podem ser regenerados com os comandos abaixo.
@@ -62,4 +103,4 @@ No segundo terminal, execute `python lab-grpc/python/grpc_central/cliente_centra
 python -m grpc_tools.protoc -I lab-grpc/proto --python_out=lab-grpc/python/grpc_central --grpc_python_out=lab-grpc/python/grpc_central lab-grpc/proto/central.proto
 ```
 
-As versões Java e Python usam portas distintas na entrega. Para uma chamada entre linguagens, ajuste a porta do cliente para a do servidor escolhido.
+As versões Java e Python usam portas distintas por padrão. Para uma chamada entre linguagens, defina `LAB_GRPC_PORT` com o mesmo valor nos dois terminais.

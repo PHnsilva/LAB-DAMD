@@ -1,7 +1,8 @@
-﻿import socket
+import os
+import socket
 
-HOST = "localhost"
-PORTA = 5078
+HOST = os.getenv("LAB_HOST", "localhost")
+PORTA = int(os.getenv("LAB_TCP_PORT", "5078"))
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as cliente:
     cliente.connect((HOST, PORTA))

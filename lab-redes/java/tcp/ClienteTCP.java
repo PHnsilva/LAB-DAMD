@@ -4,8 +4,8 @@ import java.nio.charset.StandardCharsets;
 
 public class ClienteTCP {
     public static void main(String[] args) throws IOException {
-        String host = "localhost";
-        int porta = 5078;
+        String host = System.getenv().getOrDefault("LAB_HOST", "localhost");
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_TCP_PORT", "5078"));
 
         try (
             Socket socket = new Socket(host, porta);

@@ -3,10 +3,11 @@ import java.nio.charset.StandardCharsets;
 
 public class ServidorUDP {
     public static void main(String[] args) throws Exception {
-        int porta = 5079;
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_UDP_PORT", "5079"));
         byte[] buffer = new byte[1024];
 
-        try (DatagramSocket socket = new DatagramSocket(porta)) {
+        try (DatagramSocket socket = new DatagramSocket(null)) {
+            socket.bind(new InetSocketAddress(System.getenv().getOrDefault("LAB_BIND_HOST", "0.0.0.0"), porta));
             System.out.println(
                 "[UDP] Servidor aguardando datagramas na porta " + porta + "..."
             );

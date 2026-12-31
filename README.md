@@ -1,6 +1,6 @@
-# LAB-DAMD — Laboratórios de sistemas distribuídos
+# DistributedSystemsLab — Laboratórios de sistemas distribuídos
 
-Repositório acadêmico da disciplina de Desenvolvimento de Aplicações Móveis e Distribuídas. Reúne exercícios em Java e Python sobre comunicação por redes e gRPC, com respostas e evidências da entrega.
+Anteriormente chamado LAB-DAMD, este repositório reúne exercícios acadêmicos em Java e Python sobre redes e gRPC, com respostas e evidências da disciplina de Desenvolvimento de Aplicações Móveis e Distribuídas.
 
 ## Laboratórios
 

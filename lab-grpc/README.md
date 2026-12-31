@@ -57,7 +57,7 @@ O projeto Maven usa gRPC `1.62.2`, Protocol Buffers `3.25.3` e compila o código
 | Java | `50051 + 78` | `50129` |
 | Python | `50061 + 78` | `50139` |
 
-Os clientes se conectam a `localhost` na porta de sua respectiva implementação.
+Os clientes usam `localhost` e as portas acima por padrão. Para alterar endereço e porta, consulte a configuração por variáveis de ambiente no [guia de execução](../docs/execucao.md).
 
 ## Geração do Protocol Buffers
 

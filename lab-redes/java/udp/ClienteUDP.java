@@ -4,8 +4,8 @@ import java.util.Scanner;
 
 public class ClienteUDP {
     public static void main(String[] args) throws Exception {
-        String host = "localhost";
-        int porta = 5079;
+        String host = System.getenv().getOrDefault("LAB_HOST", "localhost");
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_UDP_PORT", "5079"));
 
         try (
             DatagramSocket socket = new DatagramSocket();

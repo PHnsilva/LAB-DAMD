@@ -1,7 +1,8 @@
+import os
 import socket
 
-HOST = "0.0.0.0"
-PORTA = 5079
+HOST = os.getenv("LAB_BIND_HOST", "0.0.0.0")
+PORTA = int(os.getenv("LAB_UDP_PORT", "5079"))
 
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as servidor:
     servidor.bind((HOST, PORTA))

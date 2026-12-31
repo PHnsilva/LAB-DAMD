@@ -4,7 +4,8 @@
 - Usar `lab-grpc/proto/central.proto` como fonte do contrato. Maven aponta para essa pasta; os stubs Python são regenerados conforme o [guia](execucao.md).
 - O servidor TCP lê mensagens terminadas por linha em UTF-8. TCP é um fluxo de bytes e uma leitura isolada pode receber partes de uma mensagem ou várias mensagens.
 - As imagens de evidência pertencem à entrega anterior. Uma execução nova depende de portas, runtimes e configuração de rede disponíveis.
-- O nome `DistributedSystemsLab` é uma proposta do planejamento. O identificador LAB-DAMD foi preservado para manter referências acadêmicas; a alteração do nome do repositório depende de decisão do autor.
+- O repositório passou a se chamar `DistributedSystemsLab`. O pacote Java `br.pucminas.labdamd` foi mantido para preservar as referências acadêmicas e o contrato Protobuf.
+- Portas e endereços são configuráveis por variáveis de ambiente. Os padrões e exemplos estão no [guia de execução](execucao.md).
 
 ## Referência consultada
 
@@ -12,4 +13,4 @@
 
 ## Revisão futura
 
-Confirmar com o autor se o nome do repositório pode mudar e se os exemplos devem aceitar endereços e portas por configuração. A compatibilidade entre implementações e a execução em redes diferentes exigem ambiente apropriado.
+A comunicação entre máquinas diferentes depende das interfaces, rotas e regras de rede disponíveis. As evidências antigas permanecem como registro da entrega acadêmica.

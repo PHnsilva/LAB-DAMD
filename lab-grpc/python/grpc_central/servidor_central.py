@@ -1,3 +1,4 @@
+import os
 import time
 from concurrent import futures
 from datetime import datetime
@@ -8,7 +9,7 @@ import central_pb2
 import central_pb2_grpc
 
 OFFSET = 78
-PORTA = 50061 + OFFSET
+PORTA = int(os.getenv("LAB_GRPC_PORT", str(50061 + OFFSET)))
 
 
 class ServicoCentral(central_pb2_grpc.CentralAtendimentoServicer):
@@ -70,7 +71,9 @@ def servir():
     central_pb2_grpc.add_CentralAtendimentoServicer_to_server(
         ServicoCentral(), servidor
     )
-    servidor.add_insecure_port(f"[::]:{PORTA}")
+    host = os.getenv("LAB_BIND_HOST", "::")
+    endereco = f"[{host}]" if ":" in host and not host.startswith("[") else host
+    servidor.add_insecure_port(f"{endereco}:{PORTA}")
     servidor.start()
 
     print(

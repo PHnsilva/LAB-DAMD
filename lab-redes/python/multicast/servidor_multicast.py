@@ -1,9 +1,10 @@
+import os
 import socket
 import time
 
-GRUPO_MULTICAST = "230.0.0.1"
-PORTA = 4524
-INTERFACE_LOCAL = "127.0.0.1"
+GRUPO_MULTICAST = os.getenv("LAB_MULTICAST_GROUP", "230.0.0.1")
+PORTA = int(os.getenv("LAB_MULTICAST_PORT", "4524"))
+INTERFACE_LOCAL = os.getenv("LAB_MULTICAST_INTERFACE", "127.0.0.1")
 
 sock = socket.socket(
     socket.AF_INET,
@@ -20,7 +21,7 @@ sock.setsockopt(
 sock.setsockopt(
     socket.IPPROTO_IP,
     socket.IP_MULTICAST_TTL,
-    2
+    int(os.getenv("LAB_MULTICAST_TTL", "2"))
 )
 
 sock.setsockopt(

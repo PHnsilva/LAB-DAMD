@@ -50,10 +50,14 @@ public class MuralCliente {
                 }
             };
 
+        String host = System.getenv().getOrDefault("LAB_HOST", "localhost");
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_WEBSOCKET_PORT", "8965"));
+        String autoridade = host.contains(":") && !host.startsWith("[") ? "[" + host + "]" : host;
+
         WebSocket socket = clienteHttp
             .newWebSocketBuilder()
             .buildAsync(
-                URI.create("ws://localhost:8965"),
+                URI.create("ws://" + autoridade + ":" + porta),
                 listener
             )
             .join();

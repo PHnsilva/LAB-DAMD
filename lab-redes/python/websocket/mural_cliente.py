@@ -1,3 +1,4 @@
+import os
 import asyncio
 from contextlib import suppress
 
@@ -11,7 +12,10 @@ async def escutar(websocket):
 
 
 async def main():
-    uri = "ws://localhost:8966"
+    host = os.getenv("LAB_HOST", "localhost")
+    porta = int(os.getenv("LAB_WEBSOCKET_PORT", "8966"))
+    autoridade = f"[{host}]" if ":" in host and not host.startswith("[") else host
+    uri = f"ws://{autoridade}:{porta}"
 
     async with connect(uri) as websocket:
         print(

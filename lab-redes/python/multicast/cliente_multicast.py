@@ -1,9 +1,10 @@
+import os
 import socket
 import struct
 
-GRUPO_MULTICAST = "230.0.0.1"
-PORTA = 4524
-INTERFACE_LOCAL = "127.0.0.1"
+GRUPO_MULTICAST = os.getenv("LAB_MULTICAST_GROUP", "230.0.0.1")
+PORTA = int(os.getenv("LAB_MULTICAST_PORT", "4524"))
+INTERFACE_LOCAL = os.getenv("LAB_MULTICAST_INTERFACE", "127.0.0.1")
 
 sock = socket.socket(
     socket.AF_INET,
@@ -17,7 +18,7 @@ sock.setsockopt(
     1
 )
 
-sock.bind(("", PORTA))
+sock.bind((os.getenv("LAB_BIND_HOST", "0.0.0.0"), PORTA))
 
 solicitacao_membro = struct.pack(
     "=4s4s",

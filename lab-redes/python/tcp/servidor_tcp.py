@@ -1,8 +1,9 @@
-﻿import socket
+import os
+import socket
 from datetime import datetime
 
-HOST = "0.0.0.0"
-PORTA = 5078
+HOST = os.getenv("LAB_BIND_HOST", "0.0.0.0")
+PORTA = int(os.getenv("LAB_TCP_PORT", "5078"))
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
     servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
