@@ -9,11 +9,11 @@ import java.util.concurrent.TimeUnit;
 
 public class ClienteCentral {
     static final int OFFSET = 78;
-    private static final int PORTA = 50051 + OFFSET;
+    private static final int PORTA = Integer.parseInt(System.getenv().getOrDefault("LAB_GRPC_PORT", Integer.toString(50051 + OFFSET)));
 
     public static void main(String[] args) throws InterruptedException {
         ManagedChannel canal = ManagedChannelBuilder
-            .forAddress("localhost", PORTA)
+            .forAddress(System.getenv().getOrDefault("LAB_HOST", "localhost"), PORTA)
             .usePlaintext()
             .build();
 

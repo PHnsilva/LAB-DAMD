@@ -1,16 +1,19 @@
 import java.io.*;
 import java.net.*;
+import java.nio.charset.StandardCharsets;
 
 public class ClienteTCP {
     public static void main(String[] args) throws IOException {
-        String host = "localhost";
-        int porta = 5078;
+        String host = System.getenv().getOrDefault("LAB_HOST", "localhost");
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_TCP_PORT", "5078"));
 
         try (
             Socket socket = new Socket(host, porta);
-            PrintWriter saida = new PrintWriter(socket.getOutputStream(), true);
+            PrintWriter saida = new PrintWriter(
+                new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true
+            );
             BufferedReader entrada = new BufferedReader(
-                new InputStreamReader(socket.getInputStream())
+                new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8)
             );
             BufferedReader teclado = new BufferedReader(
                 new InputStreamReader(System.in)
@@ -23,9 +26,11 @@ public class ClienteTCP {
             while (true) {
                 System.out.print("> ");
                 linha = teclado.readLine();
+                if (linha == null) break;
                 saida.println(linha);
-
-                System.out.println(entrada.readLine());
+                String resposta = entrada.readLine();
+                if (resposta == null) break;
+                System.out.println(resposta);
 
                 if (linha.equalsIgnoreCase("sair")) {
                     break;

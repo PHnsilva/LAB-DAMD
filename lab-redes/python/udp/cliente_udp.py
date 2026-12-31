@@ -1,7 +1,8 @@
+import os
 import socket
 
-HOST = "localhost"
-PORTA = 5079
+HOST = os.getenv("LAB_HOST", "localhost")
+PORTA = int(os.getenv("LAB_UDP_PORT", "5079"))
 
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as cliente:
     print("[UDP] Pronto para enviar. Digite 'sair' para encerrar.")

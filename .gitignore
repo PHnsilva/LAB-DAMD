@@ -1,0 +1,8 @@
+*.class
+**/target/
+**/__pycache__/
+*.py[cod]
+**/.venv/
+**/venv/
+**/out/
+**/*.nodiagranm/

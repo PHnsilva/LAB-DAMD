@@ -33,7 +33,7 @@ Trabalho realizado individualmente.
 | WebSocket Java | 8965 |
 | WebSocket Python | 8966 |
 
-As portas foram calculadas utilizando o offset 78, correspondente aos dois últimos dígitos da matrícula.
+As portas padrão foram calculadas utilizando o offset 78, correspondente aos dois últimos dígitos da matrícula. Para alterar portas, endereços ou a interface multicast, consulte o [guia de execução](../docs/execucao.md).
 
 ## Requisitos
 

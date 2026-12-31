@@ -1,6 +1,10 @@
+import os
 import asyncio
 
 from websockets.asyncio.server import serve
+
+HOST = os.getenv("LAB_BIND_HOST", "0.0.0.0")
+PORTA = int(os.getenv("LAB_WEBSOCKET_PORT", "8966"))
 
 clientes_conectados = set()
 
@@ -43,13 +47,13 @@ async def tratar_conexao(websocket):
 
 async def main():
     print(
-        "[WebSocket] Servidor iniciado na porta 8966."
+        f"[WebSocket] Servidor iniciado na porta {PORTA}."
     )
 
     async with serve(
         tratar_conexao,
-        "0.0.0.0",
-        8966
+        HOST,
+        PORTA
     ) as servidor:
         await servidor.serve_forever()
 

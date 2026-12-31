@@ -1,8 +1,9 @@
-﻿import socket
+import os
+import socket
 from datetime import datetime
 
-HOST = "0.0.0.0"
-PORTA = 5078
+HOST = os.getenv("LAB_BIND_HOST", "0.0.0.0")
+PORTA = int(os.getenv("LAB_TCP_PORT", "5078"))
 
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
     servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -13,14 +14,14 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as servidor:
 
     conexao, endereco = servidor.accept()
 
-    with conexao:
+    with conexao, conexao.makefile("r", encoding="utf-8") as entrada:
         print(f"[TCP] Cliente conectado: {endereco}")
 
         while True:
-            dados = conexao.recv(1024).decode("utf-8").strip()
-
-            if not dados:
+            linha = entrada.readline()
+            if not linha:
                 break
+            dados = linha.rstrip("\r\n")
 
             print(f"[TCP] Recebido: {dados}")
 

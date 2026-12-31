@@ -3,18 +3,21 @@ import java.nio.charset.StandardCharsets;
 
 public class ServidorMulticast {
     public static void main(String[] args) throws Exception {
-        String grupoMulticast = "230.0.0.1";
-        int porta = 4524;
+        String grupoMulticast = System.getenv().getOrDefault("LAB_MULTICAST_GROUP", "230.0.0.1");
+        int porta = Integer.parseInt(System.getenv().getOrDefault("LAB_MULTICAST_PORT", "4524"));
 
         InetAddress grupo = InetAddress.getByName(grupoMulticast);
-        InetAddress loopback = InetAddress.getByName("127.0.0.1");
+        InetAddress loopback = InetAddress.getByName(System.getenv().getOrDefault("LAB_MULTICAST_INTERFACE", "127.0.0.1"));
 
         NetworkInterface interfaceRede =
             NetworkInterface.getByInetAddress(loopback);
+        if (interfaceRede == null) {
+            throw new IllegalArgumentException("Interface multicast não encontrada: " + loopback);
+        }
 
         try (MulticastSocket socket = new MulticastSocket()) {
             socket.setNetworkInterface(interfaceRede);
-            socket.setTimeToLive(2);
+            socket.setTimeToLive(Integer.parseInt(System.getenv().getOrDefault("LAB_MULTICAST_TTL", "2")));
 
             System.out.println(
                 "[Multicast] Enviando avisos para " +
